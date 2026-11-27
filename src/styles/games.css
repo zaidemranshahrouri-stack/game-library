@@ -1,0 +1,84 @@
+games-page {
+ background-color: #101014;
+ color: white;
+ min-height: 100vh;
+ padding: 30px;
+ text-align: center;
+}
+.games-page h1 {
+ color: #8b5cf6;
+ font-size: 36px;
+ margin-bottom: 10px;
+}
+.games-controls {
+ display: flex;
+ justify-content: center;
+ gap: 15px;
+ margin: 30px 0;
+ flex-wrap: wrap;
+}
+.games-controls input,
+.games-controls select {
+ padding: 12px;
+ border-radius: 8px;
+ border: 1px solid #555;
+ background: #222;
+ color: white;
+ font-size: 15px;
+}
+.games-grid {
+ display: grid;
+ grid-template-columns: repeat(3, 1fr);
+ gap: 25px;
+ max-width: 1200px;
+ margin: auto;
+}
+.game-card {
+ background: #202027;
+ border-radius: 12px;
+ overflow: hidden;text-align: left;
+ transition: transform 0.3s;
+}
+.game-card:hover {
+ transform: translateY(-5px);
+}
+.game-image {
+ width: 100%;
+ height: 220px;
+ object-fit: cover;
+}
+.game-info {
+ padding: 15px;
+}
+.game-info h3 {
+ color: #a78bfa;
+}
+.game-info h4 {
+ color: #22c55e;
+ font-size: 22px;
+}
+/* Tablet */
+@media (max-width: 900px) {
+ .games-grid {
+ grid-template-columns: repeat(2, 1fr);
+ }
+}
+/* Mobile */
+@media (max-width: 600px) {
+ .games-page {
+ padding: 15px;
+ }
+ .games-page h1 {
+ font-size: 26px;
+}.games-grid {
+ grid-template-columns: 1fr;
+ }
+ .games-controls {
+ flex-direction: column;
+ }
+ .games-controls input,
+ .games-controls select {
+ width: 100%;
+ box-sizing: border-box;
+ }
+}
