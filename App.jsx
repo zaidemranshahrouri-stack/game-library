@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Header from "./components/Header";
-import GamePage from "./pages/game.page";
+import GamePage from "./Games.Page";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import About from "./pages/About";
