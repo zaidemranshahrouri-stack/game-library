@@ -7,9 +7,9 @@ const app = express();
 app.use(express.json());
 
 const gameRoutes = require("./routes/gameRoutes");
-
+const authRoutes = require("./routes/authRoutes");
 app.use("/api/games", gameRoutes);
-
+app.use("/api/auth", authRoutes);
 app.get("/", (req, res) => {
   res.send("Game Library Backend is running!");
 });
