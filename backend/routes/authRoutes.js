@@ -4,19 +4,17 @@ const User = require("../models/User");
 
 const router = express.Router();
 
-// POST: Register a new user
+// POST: Register
 router.post("/register", async (req, res) => {
   try {
     const { username, email, password } = req.body;
 
-    // Check required fields
     if (!username || !email || !password) {
       return res.status(400).json({
         message: "Username, email, and password are required"
       });
     }
 
-    // Check if user already exists
     const existingUser = await User.findOne({
       $or: [{ username }, { email }]
     });
@@ -27,10 +25,8 @@ router.post("/register", async (req, res) => {
       });
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create new user
     const newUser = new User({
       username,
       email,
@@ -49,33 +45,33 @@ router.post("/register", async (req, res) => {
     });
 
   } catch (error) {
+    console.error("Register Error:", error);
+
     return res.status(500).json({
-      message: error.message
+      message: "Registration failed"
     });
   }
 });
-// POST: Login an existing user
+
+// POST: Login
 router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Check required fields
     if (!email || !password) {
       return res.status(400).json({
         message: "Email and password are required"
       });
     }
 
-    // Find user by email
     const user = await User.findOne({ email });
 
-    if (!user) {
+    if (!user || !user.password) {
       return res.status(401).json({
         message: "Invalid email or password"
       });
     }
 
-    // Compare entered password with hashed password
     const isPasswordCorrect = await bcrypt.compare(
       password,
       user.password
@@ -87,20 +83,76 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    // Login successful
-    return res.status(200).json({
-      message: "Login successful",
-      user: {
-        _id: user._id,
-        username: user.username,
-        email: user.email
+    // Regenerate session after successful authentication
+    req.session.regenerate((error) => {
+      if (error) {
+        console.error("Session Error:", error);
+
+        return res.status(500).json({
+          message: "Could not create session"
+        });
       }
+
+      req.session.userId = user._id.toString();
+
+      req.session.save((error) => {
+        if (error) {
+          console.error("Session Save Error:", error);
+
+          return res.status(500).json({
+            message: "Could not save session"
+          });
+        }
+
+        return res.status(200).json({
+          message: "Login successful",
+          user: {
+            _id: user._id,
+            username: user.username,
+            email: user.email
+          }
+        });
+      });
     });
 
   } catch (error) {
+    console.error("Login Error:", error);
+
     return res.status(500).json({
-      message: error.message
+      message: "Login failed"
     });
   }
 });
+
+// POST: Logout
+router.post("/logout", (req, res) => {
+
+  if (!req.session) {
+    return res.status(200).json({
+      message: "Already logged out"
+    });
+  }
+
+  req.session.destroy((error) => {
+    if (error) {
+      console.error("Logout Error:", error);
+
+      return res.status(500).json({
+        message: "Could not logout"
+      });
+    }
+
+    res.clearCookie("connect.sid", {
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+      path: "/"
+    });
+
+    return res.status(200).json({
+      message: "Logout successful"
+    });
+  });
+});
+
 module.exports = router;

@@ -1,29 +1,66 @@
 const express = require("express");
 const mongoose = require("mongoose");
+const session = require("express-session");
 require("dotenv").config();
 
 const app = express();
+const PORT = 3100;
 
+// Middleware
 app.use(express.json());
 
+app.use(session({
+  name: "connect.sid",
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    secure: false,
+    sameSite: "lax",
+    maxAge: 24 * 60 * 60 * 1000
+  }
+}));
+
+// Import Routes
 const gameRoutes = require("./routes/gameRoutes");
 const authRoutes = require("./routes/authRoutes");
+
+// Register Routes
 app.use("/api/games", gameRoutes);
 app.use("/api/auth", authRoutes);
+
+// Home Route
 app.get("/", (req, res) => {
-  res.send("Game Library Backend is running!");
+  res.status(200).send("Game Library Backend is running!");
 });
 
+// Test API
 app.get("/api/test", (req, res) => {
-  res.json({ message: "API TEST WORKS" });
+  res.status(200).json({
+    message: "API TEST WORKS"
+  });
 });
 
-const PORT = process.env.PORT || 3000;
+// Start Server
+async function startServer() {
+  try {
+    if (!process.env.MONGO_URI || !process.env.SESSION_SECRET) {
+      throw new Error("MONGO_URI or SESSION_SECRET is missing in .env");
+    }
 
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
-});
+    await mongoose.connect(process.env.MONGO_URI);
 
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB connected successfully!"))
-  .catch((error) => console.log("MongoDB connection failed:", error.message));
+    console.log("MongoDB connected successfully!");
+
+    app.listen(PORT, () => {
+      console.log(`Server is running on http://localhost:${PORT}`);
+    });
+
+  } catch (error) {
+    console.error("Server startup failed:", error.message);
+    process.exit(1);
+  }
+}
+
+startServer();
