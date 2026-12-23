@@ -83,7 +83,6 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    // Regenerate session after successful authentication
     req.session.regenerate((error) => {
       if (error) {
         console.error("Session Error:", error);
@@ -124,9 +123,40 @@ router.post("/login", async (req, res) => {
   }
 });
 
+// GET: Check Current Session
+router.get("/me", async (req, res) => {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        message: "Not authenticated"
+      });
+    }
+
+    const user = await User.findById(req.session.userId)
+      .select("-password");
+
+    if (!user) {
+      return res.status(401).json({
+        message: "User not found"
+      });
+    }
+
+    return res.status(200).json({
+      message: "Session is active",
+      user
+    });
+
+  } catch (error) {
+    console.error("Session Check Error:", error);
+
+    return res.status(500).json({
+      message: "Could not check session"
+    });
+  }
+});
+
 // POST: Logout
 router.post("/logout", (req, res) => {
-
   if (!req.session) {
     return res.status(200).json({
       message: "Already logged out"

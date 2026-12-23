@@ -1,0 +1,168 @@
+[1mdiff --git a/backend/routes/gameRoutes.js b/backend/routes/gameRoutes.js[m
+[1mindex d86a5c0..6a5410c 100644[m
+[1m--- a/backend/routes/gameRoutes.js[m
+[1m+++ b/backend/routes/gameRoutes.js[m
+[36m@@ -1,25 +1,67 @@[m
+ const express = require("express");[m
+[32m+[m[32mconst mongoose = require("mongoose");[m
+ const router = express.Router();[m
+[31m-console.log("GAME ROUTES LOADED");[m
+[32m+[m
+ const Game = require("../models/Game");[m
+ [m
+[31m-// GET: Get all games[m
+[32m+[m
+[32m+[m
+[32m+[m[32m// GET ALL GAMES[m
+ router.get("/", async (req, res) => {[m
+   try {[m
+     const games = await Game.find();[m
+ [m
+     return res.status(200).json(games);[m
+[32m+[m
+[32m+[m[32m  } catch (error) {[m
+[32m+[m[32m    return res.status(500).json({[m
+[32m+[m[32m      message: error.message[m
+[32m+[m[32m    });[m
+[32m+[m[32m  }[m
+[32m+[m[32m});[m
+[32m+[m
+[32m+[m[32m// SEARCH GAMES BY NAME[m
+[32m+[m[32m// IMPORTANT: This route must be before /:id[m
+[32m+[m[32mrouter.get("/search", async (req, res) => {[m
+[32m+[m[41m  [m
+[32m+[m[32m  try {[m
+[32m+[m[32m    const name = req.query.name;[m
+[32m+[m
+[32m+[m[32m    if (typeof name !== "string" || !name.trim()) {[m
+[32m+[m[32m      return res.status(400).json({[m
+[32m+[m[32m        message: "Please provide a game name"[m
+[32m+[m[32m      });[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    const games = await Game.find({[m
+[32m+[m[32m      name: {[m
+[32m+[m[32m        $regex: name.trim(),[m
+[32m+[m[32m        $options: "i"[m
+[32m+[m[32m      }[m
+[32m+[m[32m    });[m
+[32m+[m
+[32m+[m[32m    return res.status(200).json(games);[m
+[32m+[m
+   } catch (error) {[m
+[32m+[m[41m    [m
+     return res.status(500).json({[m
+       message: error.message[m
+     });[m
+   }[m
+ });[m
+ [m
+[31m-// GET: Get one game by ID[m
+[32m+[m[32m// GET ONE GAME BY ID[m
+ router.get("/:id", async (req, res) => {[m
+   try {[m
+[31m-    const game = await Game.findById(req.params.id);[m
+[32m+[m[32m    const id = req.params.id;[m
+[32m+[m
+[32m+[m[32m    if (!mongoose.Types.ObjectId.isValid(id)) {[m
+[32m+[m[32m      return res.status(400).json({[m
+[32m+[m[32m        message: "Invalid game ID"[m
+[32m+[m[32m      });[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    const game = await Game.findById(id);[m
+ [m
+     if (!game) {[m
+       return res.status(404).json({[m
+[36m@@ -28,45 +70,51 @@[m [mrouter.get("/:id", async (req, res) => {[m
+     }[m
+ [m
+     return res.status(200).json(game);[m
+[32m+[m
+   } catch (error) {[m
+[31m-    return res.status(400).json({[m
+[32m+[m[32m    return res.status(500).json({[m
+       message: error.message[m
+     });[m
+   }[m
+ });[m
+[31m-[m
+[31m-// POST: Add a new game[m
+[32m+[m[32m// ADD NEW GAME[m
+ router.post("/", async (req, res) => {[m
+   try {[m
+     const newGame = new Game(req.body);[m
+[32m+[m
+     const savedGame = await newGame.save();[m
+ [m
+     return res.status(201).json(savedGame);[m
+[32m+[m
+   } catch (error) {[m
+     return res.status(400).json({[m
+       message: error.message[m
+     });[m
+   }[m
+ });[m
+[31m-[m
+[31m-// PUT: Update a game[m
+[32m+[m[32m// UPDATE GAME[m
+ router.put("/:id", async (req, res) => {[m
+   try {[m
+[32m+[m[32m    const id = req.params.id;[m
+[32m+[m
+[32m+[m[32m    if (!mongoose.Types.ObjectId.isValid(id)) {[m
+[32m+[m[32m      return res.status(400).json({[m
+[32m+[m[32m        message: "Invalid game ID"[m
+[32m+[m[32m      });[m
+[32m+[m[32m    }[m
+     const updatedGame = await Game.findByIdAndUpdate([m
+[31m-      req.params.id,[m
+[32m+[m[32m      id,[m
+       req.body,[m
+       {[m
+         new: true,[m
+         runValidators: true[m
+       }[m
+     );[m
+[31m-[m
+     if (!updatedGame) {[m
+       return res.status(404).json({[m
+         message: "Game not found"[m
+       });[m
+     }[m
+[31m-[m
+     return res.status(200).json(updatedGame);[m
+   } catch (error) {[m
+     return res.status(400).json({[m
+[36m@@ -74,21 +122,27 @@[m [mrouter.put("/:id", async (req, res) => {[m
+     });[m
+   }[m
+ });[m
+[31m-[m
+[31m-// DELETE: Delete a game[m
+[32m+[m[32m// DELETE GAME[m
+ router.delete("/:id", async (req, res) => {[m
+   try {[m
+[31m-    const deletedGame = await Game.findByIdAndDelete(req.params.id);[m
+[32m+[m[32m    const id = req.params.id;[m
+[32m+[m
+[32m+[m[32m    if (!mongoose.Types.ObjectId.isValid(id)) {[m
+[32m+[m[32m      return res.status(400).json({[m
+[32m+[m[32m        message: "Invalid game ID"[m
+[32m+[m[32m      });[m
+[32m+[m[32m    }[m
+[32m+[m[32m    const deletedGame = await Game.findByIdAndDelete(id);[m
+ [m
+     if (!deletedGame) {[m
+       return res.status(404).json({[m
+         message: "Game not found"[m
+       });[m
+     }[m
+[31m-[m
+     return res.status(200).json({[m
+       message: "Game deleted successfully"[m
+     });[m
+[32m+[m
+   } catch (error) {[m
+     return res.status(400).json({[m
+       message: error.message[m

@@ -1,26 +1,37 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const session = require("express-session");
+const { MongoStore } = require("connect-mongo");
 require("dotenv").config();
 
 const app = express();
-const PORT = 3100;
+const PORT = process.env.PORT || 3100;
 
 // Middleware
 app.use(express.json());
 
-app.use(session({
-  name: "connect.sid",
-  secret: process.env.SESSION_SECRET,
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    httpOnly: true,
-    secure: false,
-    sameSite: "lax",
-    maxAge: 24 * 60 * 60 * 1000
-  }
-}));
+// Session & Cookies
+app.use(
+  session({
+    name: "connect.sid",
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+
+    store: MongoStore.create({
+      mongoUrl: process.env.MONGO_URI,
+      collectionName: "sessions",
+      ttl: 24 * 60 * 60
+    }),
+
+    cookie: {
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+      maxAge: 24 * 60 * 60 * 1000
+    }
+  })
+);
 
 // Import Routes
 const gameRoutes = require("./routes/gameRoutes");
@@ -54,7 +65,7 @@ async function startServer() {
     console.log("MongoDB connected successfully!");
 
     app.listen(PORT, () => {
-      console.log(`Server is running on http://localhost:${PORT}`);
+      console.log(`Server is running on port ${PORT}`);
     });
 
   } catch (error) {
