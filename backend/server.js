@@ -11,27 +11,26 @@ const PORT = process.env.PORT || 3100;
 
 const isProduction = process.env.NODE_ENV === "production";
 
-// Trust Render proxy in production
 if (isProduction) {
   app.set("trust proxy", 1);
 }
 
-// CORS Configuration
 app.use(
   cors({
     origin: (origin, callback) => {
       const allowedOrigins = [
         process.env.FRONTEND_URL,
-"http://localhost:5173",
-"http://localhost:5176",
-"http://127.0.0.1:5173",
-"http://127.0.0.1:5176"
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://localhost:5175",
+        "http://localhost:5176",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:5174",
+        "http://127.0.0.1:5175",
+        "http://127.0.0.1:5176"
       ].filter(Boolean);
 
-      if (
-        !origin ||
-        allowedOrigins.includes(origin)
-      ) {
+      if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
 
@@ -41,23 +40,19 @@ app.use(
   })
 );
 
-// Middleware
 app.use(express.json());
 
-// Session & Cookies
 app.use(
   session({
     name: "connect.sid",
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
-
     store: MongoStore.create({
       mongoUrl: process.env.MONGO_URI,
       collectionName: "sessions",
       ttl: 24 * 60 * 60
     }),
-
     cookie: {
       httpOnly: true,
       secure: isProduction,
@@ -67,27 +62,22 @@ app.use(
   })
 );
 
-// Import Routes
 const gameRoutes = require("./routes/gameRoutes");
 const authRoutes = require("./routes/authRoutes");
 
-// Register Routes
 app.use("/api/games", gameRoutes);
 app.use("/api/auth", authRoutes);
 
-// Home Route
 app.get("/", (req, res) => {
   res.status(200).send("Game Library Backend is running!");
 });
 
-// Test API
 app.get("/api/test", (req, res) => {
   res.status(200).json({
     message: "API TEST WORKS"
   });
 });
 
-// Start Server
 async function startServer() {
   try {
     if (!process.env.MONGO_URI || !process.env.SESSION_SECRET) {
@@ -101,7 +91,6 @@ async function startServer() {
     app.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
     });
-
   } catch (error) {
     console.error("Server startup failed:", error.message);
     process.exit(1);
