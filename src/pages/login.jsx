@@ -1,19 +1,27 @@
 import { useState } from "react";
-
+import { authAPI } from "../services/api";
+import { useAuth } from "../AuthContext";
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const { refreshUser } = useAuth();
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    setMessage("");
+    setLoading(true);
 
-    if (!email || !password) {
-      setMessage("Please fill in all fields.");
-      return;
+    try {
+     await authAPI.login({ email, password });
+await refreshUser();
+setMessage("Login successful!");
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setLoading(false);
     }
-
-    setMessage("Form is ready to connect to the server.");
   }
 
   return (
@@ -43,7 +51,9 @@ function Login() {
           />
         </div>
 
-        <button type="submit">Login</button>
+        <button type="submit" disabled={loading}>
+          {loading ? "Logging in..." : "Login"}
+        </button>
 
         {message && <p>{message}</p>}
       </form>
