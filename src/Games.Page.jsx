@@ -1,14 +1,41 @@
-import { useState, useMemo } from "react";
-import games from "./data/games";
+import { useState, useMemo, useEffect } from "react";
 import GameCard from "./components/GameCard";
 import "./styles/games.css";
 
+const API_URL = "https://game-library-gdkq.onrender.com/api/games";
+
 function GamesPage() {
+  const [games, setGames] = useState([]);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [sort, setSort] = useState("default");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  // Filter and sort games immutably with useMemo for performance optimization
+  useEffect(() => {
+    async function fetchGames() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+          throw new Error("Failed to load games");
+        }
+
+        const data = await response.json();
+        setGames(data);
+      } catch (err) {
+        setError(err.message || "Something went wrong");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchGames();
+  }, []);
+
   const filteredGames = useMemo(() => {
     const result = games.filter((game) => {
       const matchesSearch = game.name
@@ -21,14 +48,13 @@ function GamesPage() {
       return matchesSearch && matchesCategory;
     });
 
-    // Sort a shallow copy so we don't mutate the filtered result array reference improperly
     return result.sort((a, b) => {
       if (sort === "low") return a.price - b.price;
       if (sort === "high") return b.price - a.price;
       if (sort === "name") return a.name.localeCompare(b.name);
-      return 0; // "default" or any other value keeps original order
+      return 0;
     });
-  }, [search, category, sort]);
+  }, [games, search, category, sort]);
 
   return (
     <div className="games-page">
@@ -65,15 +91,19 @@ function GamesPage() {
         </select>
       </div>
 
-      <div className="games-grid">
-        {filteredGames.length > 0 ? (
-          filteredGames.map((game) => (
-            <GameCard key={game.id} game={game} />
-          ))
-        ) : (
-          <p>No games found.</p>
-        )}
-      </div>
+      {loading ? (
+        <p>Loading games...</p>
+      ) : error ? (
+        <p>Error: {error}</p>
+      ) : filteredGames.length > 0 ? (
+        <div className="games-grid">
+          {filteredGames.map((game) => (
+            <GameCard key={game._id} game={game} />
+          ))}
+        </div>
+      ) : (
+        <p>No games found.</p>
+      )}
     </div>
   );
 }

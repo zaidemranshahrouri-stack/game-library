@@ -9,12 +9,9 @@ const authMiddleware = require("../middleware/authMiddleware");
 router.get("/", async (req, res) => {
   try {
     const games = await Game.find();
-
     return res.status(200).json(games);
   } catch (error) {
-    return res.status(500).json({
-      message: error.message
-    });
+    return res.status(500).json({ message: error.message });
   }
 });
 
@@ -38,9 +35,7 @@ router.get("/search", async (req, res) => {
 
     return res.status(200).json(games);
   } catch (error) {
-    return res.status(500).json({
-      message: error.message
-    });
+    return res.status(500).json({ message: error.message });
   }
 });
 
@@ -50,24 +45,18 @@ router.get("/:id", async (req, res) => {
     const id = req.params.id;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({
-        message: "Invalid game ID"
-      });
+      return res.status(400).json({ message: "Invalid game ID" });
     }
 
     const game = await Game.findById(id);
 
     if (!game) {
-      return res.status(404).json({
-        message: "Game not found"
-      });
+      return res.status(404).json({ message: "Game not found" });
     }
 
     return res.status(200).json(game);
   } catch (error) {
-    return res.status(500).json({
-      message: error.message
-    });
+    return res.status(500).json({ message: error.message });
   }
 });
 
@@ -80,6 +69,7 @@ router.post("/", authMiddleware, async (req, res) => {
       category: req.body.category,
       platform: req.body.platform,
       image: req.body.image,
+      description: req.body.description,
       owner: req.session.userId
     });
 
@@ -87,9 +77,7 @@ router.post("/", authMiddleware, async (req, res) => {
 
     return res.status(201).json(savedGame);
   } catch (error) {
-    return res.status(400).json({
-      message: error.message
-    });
+    return res.status(400).json({ message: error.message });
   }
 });
 
@@ -99,17 +87,13 @@ router.put("/:id", authMiddleware, async (req, res) => {
     const id = req.params.id;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({
-        message: "Invalid game ID"
-      });
+      return res.status(400).json({ message: "Invalid game ID" });
     }
 
     const game = await Game.findById(id);
 
     if (!game) {
-      return res.status(404).json({
-        message: "Game not found"
-      });
+      return res.status(404).json({ message: "Game not found" });
     }
 
     if (game.owner.toString() !== req.session.userId) {
@@ -123,7 +107,8 @@ router.put("/:id", authMiddleware, async (req, res) => {
       price: req.body.price,
       category: req.body.category,
       platform: req.body.platform,
-      image: req.body.image
+      image: req.body.image,
+      description: req.body.description
     };
 
     Object.keys(updates).forEach((key) => {
@@ -143,9 +128,7 @@ router.put("/:id", authMiddleware, async (req, res) => {
 
     return res.status(200).json(updatedGame);
   } catch (error) {
-    return res.status(400).json({
-      message: error.message
-    });
+    return res.status(400).json({ message: error.message });
   }
 });
 
@@ -155,17 +138,13 @@ router.delete("/:id", authMiddleware, async (req, res) => {
     const id = req.params.id;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({
-        message: "Invalid game ID"
-      });
+      return res.status(400).json({ message: "Invalid game ID" });
     }
 
     const game = await Game.findById(id);
 
     if (!game) {
-      return res.status(404).json({
-        message: "Game not found"
-      });
+      return res.status(404).json({ message: "Game not found" });
     }
 
     if (game.owner.toString() !== req.session.userId) {
@@ -180,9 +159,7 @@ router.delete("/:id", authMiddleware, async (req, res) => {
       message: "Game deleted successfully"
     });
   } catch (error) {
-    return res.status(400).json({
-      message: error.message
-    });
+    return res.status(400).json({ message: error.message });
   }
 });
 
