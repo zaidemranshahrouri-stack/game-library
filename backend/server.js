@@ -11,7 +11,6 @@ const PORT = process.env.PORT || 3100;
 
 const isProduction = process.env.NODE_ENV === "production";
 
-// Trust Render proxy in production
 if (isProduction) {
   app.set("trust proxy", 1);
 }
@@ -22,16 +21,15 @@ app.use(
     origin: (origin, callback) => {
       const allowedOrigins = [
         process.env.FRONTEND_URL,
-"http://localhost:5173",
-"http://localhost:5176",
-"http://127.0.0.1:5173",
-"http://127.0.0.1:5176"
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://localhost:5176",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:5174",
+        "http://127.0.0.1:5176"
       ].filter(Boolean);
 
-      if (
-        !origin ||
-        allowedOrigins.includes(origin)
-      ) {
+      if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
 
@@ -41,7 +39,6 @@ app.use(
   })
 );
 
-// Middleware
 app.use(express.json());
 
 // Session & Cookies
@@ -67,27 +64,22 @@ app.use(
   })
 );
 
-// Import Routes
 const gameRoutes = require("./routes/gameRoutes");
 const authRoutes = require("./routes/authRoutes");
 
-// Register Routes
 app.use("/api/games", gameRoutes);
 app.use("/api/auth", authRoutes);
 
-// Home Route
 app.get("/", (req, res) => {
   res.status(200).send("Game Library Backend is running!");
 });
 
-// Test API
 app.get("/api/test", (req, res) => {
   res.status(200).json({
     message: "API TEST WORKS"
   });
 });
 
-// Start Server
 async function startServer() {
   try {
     if (!process.env.MONGO_URI || !process.env.SESSION_SECRET) {
