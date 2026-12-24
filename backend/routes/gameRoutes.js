@@ -39,6 +39,58 @@ router.get("/search", async (req, res) => {
   }
 });
 
+// ADD MULTIPLE GAMES - LOGIN REQUIRED
+router.post("/bulk", authMiddleware, async (req, res) => {
+  try {
+    const games = req.body.games;
+
+    if (!Array.isArray(games) || games.length === 0) {
+      return res.status(400).json({
+        message: "Please provide a non-empty games array"
+      });
+    }
+
+    const existingGames = await Game.find({
+      owner: req.session.userId
+    }).select("name");
+
+    const existingNames = new Set(
+      existingGames.map((game) => game.name.toLowerCase())
+    );
+
+    const newGames = games
+      .filter((game) => !existingNames.has(game.name.toLowerCase()))
+      .map((game) => ({
+        name: game.name,
+        price: game.price,
+        category: game.category,
+        platform: game.platform,
+        image: game.image,
+        description: game.description || "",
+        owner: req.session.userId
+      }));
+
+    if (newGames.length === 0) {
+      return res.status(200).json({
+        message: "All games already exist",
+        insertedCount: 0
+      });
+    }
+
+    const savedGames = await Game.insertMany(newGames);
+
+    return res.status(201).json({
+      message: "Games imported successfully",
+      insertedCount: savedGames.length,
+      games: savedGames
+    });
+  } catch (error) {
+    return res.status(400).json({
+      message: error.message
+    });
+  }
+});
+
 // GET ONE GAME BY ID
 router.get("/:id", async (req, res) => {
   try {
@@ -60,7 +112,7 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// ADD NEW GAME - LOGIN REQUIRED
+// ADD ONE GAME - LOGIN REQUIRED
 router.post("/", authMiddleware, async (req, res) => {
   try {
     const newGame = new Game({
@@ -120,10 +172,7 @@ router.put("/:id", authMiddleware, async (req, res) => {
     const updatedGame = await Game.findByIdAndUpdate(
       id,
       { $set: updates },
-      {
-        new: true,
-        runValidators: true
-      }
+      { new: true, runValidators: true }
     );
 
     return res.status(200).json(updatedGame);
