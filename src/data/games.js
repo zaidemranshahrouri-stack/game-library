@@ -82,7 +82,7 @@ const games = [
   },
   {
     id: 10,
-    name: "Driver: San Francisco",
+    name: "Driver San Francisco",
     price: 35,
     category: "Racing",
     platform: "PC/PS3/Xbox",

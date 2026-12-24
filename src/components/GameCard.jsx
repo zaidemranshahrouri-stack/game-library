@@ -19,9 +19,12 @@ function GameCard({ game, onGameUpdated }) {
   });
 
   const ownerId =
-    typeof game.owner === "object" ? game.owner?._id : game.owner;
+    typeof game.owner === "object"
+      ? game.owner?._id
+      : game.owner;
 
-  const isOwner = user && user._id === ownerId;
+  const isOwner =
+    user && String(user._id) === String(ownerId);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -142,6 +145,7 @@ function GameCard({ game, onGameUpdated }) {
         ) : (
           <>
             <h3>{game.name}</h3>
+            <p>{game.description}</p>
             <p>Category: {game.category}</p>
             <p>Platform: {game.platform}</p>
             <h4>${game.price}</h4>
@@ -167,4 +171,3 @@ function GameCard({ game, onGameUpdated }) {
 }
 
 export default GameCard;
-

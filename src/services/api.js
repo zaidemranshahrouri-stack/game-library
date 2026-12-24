@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:3100";
+const API_URL = "https://game-library-gdkq.onrender.com";
 
 async function request(endpoint, options = {}) {
   const response = await fetch(`${API_URL}${endpoint}`, {

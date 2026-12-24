@@ -11,8 +11,8 @@
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background-color: #f1f5f9;
-  color: #1e293b;
+  background-color: #fff3f3;
+  color: #7e6f6f;
 }
 
 .login-page,
@@ -21,7 +21,7 @@ body {
   max-width: 600px;
   margin: 50px auto;
   padding: 30px;
-  background-color: white;
+  background-color: rgb(0, 0, 0);
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
