@@ -15,7 +15,6 @@ if (isProduction) {
   app.set("trust proxy", 1);
 }
 
-// CORS Configuration
 app.use(
   cors({
     origin: (origin, callback) => {
@@ -23,9 +22,11 @@ app.use(
         process.env.FRONTEND_URL,
         "http://localhost:5173",
         "http://localhost:5174",
+        "http://localhost:5175",
         "http://localhost:5176",
         "http://127.0.0.1:5173",
         "http://127.0.0.1:5174",
+        "http://127.0.0.1:5175",
         "http://127.0.0.1:5176"
       ].filter(Boolean);
 
@@ -41,20 +42,17 @@ app.use(
 
 app.use(express.json());
 
-// Session & Cookies
 app.use(
   session({
     name: "connect.sid",
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
-
     store: MongoStore.create({
       mongoUrl: process.env.MONGO_URI,
       collectionName: "sessions",
       ttl: 24 * 60 * 60
     }),
-
     cookie: {
       httpOnly: true,
       secure: isProduction,
@@ -93,7 +91,6 @@ async function startServer() {
     app.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
     });
-
   } catch (error) {
     console.error("Server startup failed:", error.message);
     process.exit(1);
