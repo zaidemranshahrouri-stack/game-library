@@ -2,10 +2,44 @@ const express = require("express");
 const mongoose = require("mongoose");
 const session = require("express-session");
 const { MongoStore } = require("connect-mongo");
+const cors = require("cors");
+
 require("dotenv").config();
 
 const app = express();
 const PORT = process.env.PORT || 3100;
+
+const isProduction = process.env.NODE_ENV === "production";
+
+// Trust Render proxy in production
+if (isProduction) {
+  app.set("trust proxy", 1);
+}
+
+// CORS Configuration
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      const allowedOrigins = [
+        process.env.FRONTEND_URL,
+        "http://localhost:5173",
+        "http://localhost:5176",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:5176"
+      ].filter(Boolean);
+
+      if (
+        !origin ||
+        allowedOrigins.includes(origin)
+      ) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Not allowed by CORS"));
+    },
+    credentials: true
+  })
+);
 
 // Middleware
 app.use(express.json());
@@ -26,8 +60,8 @@ app.use(
 
     cookie: {
       httpOnly: true,
-      secure: false,
-      sameSite: "lax",
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
       maxAge: 24 * 60 * 60 * 1000
     }
   })
