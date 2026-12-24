@@ -4,6 +4,8 @@ const User = require("../models/User");
 
 const router = express.Router();
 
+const isProduction = process.env.NODE_ENV === "production";
+
 // POST: Register
 router.post("/register", async (req, res) => {
   try {
@@ -85,8 +87,6 @@ router.post("/login", async (req, res) => {
 
     req.session.regenerate((error) => {
       if (error) {
-        console.error("Session Error:", error);
-
         return res.status(500).json({
           message: "Could not create session"
         });
@@ -96,8 +96,6 @@ router.post("/login", async (req, res) => {
 
       req.session.save((error) => {
         if (error) {
-          console.error("Session Save Error:", error);
-
           return res.status(500).json({
             message: "Could not save session"
           });
@@ -165,8 +163,6 @@ router.post("/logout", (req, res) => {
 
   req.session.destroy((error) => {
     if (error) {
-      console.error("Logout Error:", error);
-
       return res.status(500).json({
         message: "Could not logout"
       });
@@ -174,8 +170,8 @@ router.post("/logout", (req, res) => {
 
     res.clearCookie("connect.sid", {
       httpOnly: true,
-      secure: false,
-      sameSite: "lax",
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
       path: "/"
     });
 
